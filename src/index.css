@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+/* ============================================
+   ChupiFriends — Design System
+   ============================================ */
+
+@theme {
+  /* Brand Colors */
+  --color-brand-50: #f0f0ff;
+  --color-brand-100: #e0e0ff;
+  --color-brand-200: #c7c7fe;
+  --color-brand-300: #a3a3fc;
+  --color-brand-400: #8080f8;
+  --color-brand-500: #6c5ce7;
+  --color-brand-600: #5a3fd6;
+  --color-brand-700: #4c32b8;
+  --color-brand-800: #3e2a95;
+  --color-brand-900: #352678;
+
+  /* Truth (Blue) */
+  --color-truth-50: #eef6ff;
+  --color-truth-100: #d9ecff;
+  --color-truth-200: #bcdeff;
+  --color-truth-300: #8ecaff;
+  --color-truth-400: #59adff;
+  --color-truth-500: #3b8bff;
+  --color-truth-600: #1d6af5;
+  --color-truth-700: #1655e1;
+  --color-truth-800: #1845b6;
+  --color-truth-900: #1a3d8f;
+
+  /* Dare (Rose/Red) */
+  --color-dare-50: #fff1f3;
+  --color-dare-100: #ffe0e5;
+  --color-dare-200: #ffc6cf;
+  --color-dare-300: #ff9dac;
+  --color-dare-400: #ff637c;
+  --color-dare-500: #ff2d52;
+  --color-dare-600: #ed1141;
+  --color-dare-700: #c80a36;
+  --color-dare-800: #a60c33;
+  --color-dare-900: #8d0f32;
+
+  /* Surface / Dark Theme */
+  --color-surface-50: #f5f5f7;
+  --color-surface-100: #e5e5ea;
+  --color-surface-200: #c7c7cc;
+  --color-surface-300: #9e9ea6;
+  --color-surface-400: #6e6e76;
+  --color-surface-500: #3a3a3f;
+  --color-surface-600: #2c2c31;
+  --color-surface-700: #1e1e23;
+  --color-surface-800: #16161b;
+  --color-surface-900: #0e0e12;
+  --color-surface-950: #08080b;
+
+  /* Fonts */
+  --font-sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Border Radius */
+  --radius-card: 1rem;
+  --radius-button: 0.75rem;
+  --radius-input: 0.625rem;
+  --radius-badge: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.08);
+  --shadow-glow-brand: 0 0 40px rgba(108, 92, 231, 0.3);
+  --shadow-glow-truth: 0 0 40px rgba(59, 139, 255, 0.3);
+  --shadow-glow-dare: 0 0 40px rgba(255, 45, 82, 0.3);
+}
+
+/* ============================================
+   Base Styles
+   ============================================ */
+
+@layer base {
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-950);
+    color: var(--color-surface-50);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  #root {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* ============================================
+   Glassmorphism Utilities
+   ============================================ */
+
+@layer utilities {
+  .glass {
+    background: rgba(30, 30, 35, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-light {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-brand {
+    background: rgba(108, 92, 231, 0.1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(108, 92, 231, 0.2);
+  }
+
+  .gradient-brand {
+    background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-700));
+  }
+
+  .gradient-truth {
+    background: linear-gradient(135deg, var(--color-truth-500), var(--color-truth-700));
+  }
+
+  .gradient-dare {
+    background: linear-gradient(135deg, var(--color-dare-500), var(--color-dare-700));
+  }
+
+  .gradient-mesh {
+    background: 
+      radial-gradient(at 20% 80%, rgba(108, 92, 231, 0.15) 0px, transparent 50%),
+      radial-gradient(at 80% 20%, rgba(59, 139, 255, 0.1) 0px, transparent 50%),
+      radial-gradient(at 50% 50%, rgba(255, 45, 82, 0.05) 0px, transparent 50%);
+  }
+
+  .text-gradient-brand {
+    background: linear-gradient(135deg, var(--color-brand-300), var(--color-brand-500));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.04) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+}
+
+/* ============================================
+   Keyframes
+   ============================================ */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(108, 92, 231, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(108, 92, 231, 0.4); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ============================================
+   Scrollbar Styling
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-600);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-surface-500);
+}
+
+/* ============================================
+   Selection
+   ============================================ */
+
+::selection {
+  background: rgba(108, 92, 231, 0.3);
+  color: white;
+}
