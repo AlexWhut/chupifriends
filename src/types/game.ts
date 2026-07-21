@@ -16,7 +16,7 @@ export type DiceResult = 'truth' | 'dare' | null;
 
 export type SpicyLevel = 1 | 2 | 3;
 
-export type Language = 'es' | 'en';
+export type Language = 'es' | 'en' | 'pt';
 
 export type AuthProvider = 'anonymous' | 'google';
 
@@ -29,18 +29,22 @@ export interface GameSettings {
   allowAlcohol: boolean;
   allowPhone: boolean;
   allowScreenShare: boolean;
+  allowPhysical: boolean;
+  allowGroup: boolean;
   language: Language;
   customDeck: string | null;
   maxPlayers: number;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
-  streamMode: false,
-  spicyLevel: 2,
+  streamMode: true,
+  spicyLevel: 1,
   allowNudity: false,
-  allowAlcohol: true,
+  allowAlcohol: false,
   allowPhone: true,
   allowScreenShare: false,
+  allowPhysical: true,
+  allowGroup: true,
   language: 'es',
   customDeck: null,
   maxPlayers: 12,
@@ -90,6 +94,8 @@ export interface Card {
   screenShare: boolean;
   phone: boolean;
   alcohol: boolean;
+  physical: boolean;
+  group: boolean;
   language: Language;
   enabled: boolean;
   tags: string[];

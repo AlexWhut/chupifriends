@@ -1,14 +1,17 @@
 // ============================================
-// LoginPage — Anonymous + Google Sign In
+// LoginPage - Anonymous + Google Sign In
 // ============================================
 
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'framer-motion';
 import { useAuth } from '../hooks/useAuth';
+import { LanguageSelector } from '../components/navigation/LanguageSelector';
+import { useI18n } from '../i18n/i18n';
 
 export function LoginPage() {
   const { loginAnonymous, loginWithGoogle, isAuthenticated, isLoading } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +19,6 @@ export function LoginPage() {
   const [loadingType, setLoadingType] = useState<'anonymous' | 'google' | null>(null);
   const nextPath = getSafeNextPath(searchParams.get('next'));
 
-  // Redirect if already logged in
   useEffect(() => {
     if (isAuthenticated && !isLoading) {
       navigate(nextPath, { replace: true });
@@ -26,7 +28,7 @@ export function LoginPage() {
   const handleAnonymous = async () => {
     const displayName = guestName.trim().replace(/\s+/g, ' ');
     if (displayName.length < 2) {
-      setError('Escribe un nombre para que tus amigos te reconozcan.');
+      setError(t('login.errorName'));
       return;
     }
 
@@ -36,7 +38,7 @@ export function LoginPage() {
       await loginAnonymous(displayName);
       navigate(nextPath, { replace: true });
     } catch {
-      setError('No se pudo iniciar sesión. Inténtalo de nuevo.');
+      setError(t('login.errorAnonymous'));
     } finally {
       setLoadingType(null);
     }
@@ -49,20 +51,18 @@ export function LoginPage() {
       await loginWithGoogle();
       navigate(nextPath, { replace: true });
     } catch {
-      setError('No se pudo iniciar con Google. Inténtalo de nuevo.');
+      setError(t('login.errorGoogle'));
     } finally {
       setLoadingType(null);
     }
   };
 
   return (
-    <div className="relative flex items-center justify-center min-h-dvh overflow-hidden px-4">
-      {/* Background mesh gradient */}
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4">
       <div className="absolute inset-0 gradient-mesh" />
 
-      {/* Animated orbs */}
       <motion.div
-        className="absolute w-[500px] h-[500px] rounded-full opacity-20 blur-[100px]"
+        className="absolute h-[500px] w-[500px] rounded-full opacity-20 blur-[100px]"
         style={{ background: 'radial-gradient(circle, var(--color-brand-500), transparent)' }}
         animate={{
           x: [0, 100, -50, 0],
@@ -71,7 +71,7 @@ export function LoginPage() {
         transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
       />
       <motion.div
-        className="absolute w-[400px] h-[400px] rounded-full opacity-15 blur-[80px]"
+        className="absolute h-[400px] w-[400px] rounded-full opacity-15 blur-[80px]"
         style={{ background: 'radial-gradient(circle, var(--color-dare-500), transparent)' }}
         animate={{
           x: [0, -80, 60, 0],
@@ -80,41 +80,38 @@ export function LoginPage() {
         transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
       />
 
-      {/* Card */}
       <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 w-full max-w-md"
       >
-        <div className="glass rounded-2xl p-8 md:p-10 shadow-card">
-          {/* Logo */}
+        <div className="glass rounded-2xl p-8 shadow-card md:p-10">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-center mb-8"
+            className="mb-8 text-center"
           >
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-gradient-brand mb-2">
+            <h1 className="mb-2 text-4xl font-display font-bold text-gradient-brand md:text-5xl">
               ChupiFriends
             </h1>
-            <p className="text-surface-400 text-sm md:text-base">
-              El juego de verdad o reto para amigos
+            <p className="text-sm text-surface-400 md:text-base">
+              {t('login.subtitle')}
             </p>
           </motion.div>
 
-          {/* Buttons */}
           <div className="flex flex-col gap-4">
             <div>
-              <label htmlFor="guest-name" className="block text-surface-400 text-sm mb-2 font-medium">
-                Tu nombre en la partida
+              <label htmlFor="guest-name" className="mb-2 block text-sm font-medium text-surface-400">
+                {t('login.nameLabel')}
               </label>
               <input
                 id="guest-name"
                 type="text"
                 maxLength={24}
                 autoComplete="nickname"
-                placeholder="Ej. Alex"
+                placeholder={t('login.namePlaceholder')}
                 value={guestName}
                 onChange={(event) => setGuestName(event.target.value)}
                 onKeyDown={(event) => {
@@ -123,65 +120,56 @@ export function LoginPage() {
                   }
                 }}
                 disabled={loadingType !== null}
-                className="w-full bg-surface-800/60 border border-surface-700 rounded-xl px-4 py-3
-                           text-surface-100 placeholder:text-surface-600
-                           focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50
-                           transition-all duration-200 disabled:opacity-60"
+                className="w-full rounded-xl border border-surface-700 bg-surface-800/60 px-4 py-3 text-surface-100
+                           placeholder:text-surface-600 transition-all duration-200
+                           focus:border-brand-500/50 focus:outline-none focus:ring-2 focus:ring-brand-500/50
+                           disabled:opacity-60"
               />
             </div>
 
-            {/* Anonymous button */}
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleAnonymous}
               disabled={loadingType !== null}
-              className="relative w-full py-4 px-6 rounded-xl font-semibold text-base
-                         gradient-brand text-white
-                         shadow-lg shadow-brand-500/25
-                         hover:shadow-xl hover:shadow-brand-500/30
-                         transition-shadow duration-300
-                         disabled:opacity-60 disabled:cursor-not-allowed
-                         cursor-pointer"
+              className="relative w-full cursor-pointer rounded-xl px-6 py-4 text-base font-semibold text-white
+                         gradient-brand shadow-lg shadow-brand-500/25 transition-shadow duration-300
+                         hover:shadow-xl hover:shadow-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span className="flex items-center justify-center gap-3">
                 {loadingType === 'anonymous' ? (
-                  <div className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                 ) : (
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 )}
-                Jugar como Invitado
+                {t('login.guestButton')}
               </span>
             </motion.button>
 
-            {/* Divider */}
-            <div className="flex items-center gap-3 my-1">
-              <div className="flex-1 h-px bg-surface-700" />
-              <span className="text-surface-500 text-xs uppercase tracking-widest font-medium">o</span>
-              <div className="flex-1 h-px bg-surface-700" />
+            <div className="my-1 flex items-center gap-3">
+              <div className="h-px flex-1 bg-surface-700" />
+              <span className="text-xs font-medium uppercase tracking-widest text-surface-500">
+                {t('login.divider')}
+              </span>
+              <div className="h-px flex-1 bg-surface-700" />
             </div>
 
-            {/* Google button */}
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleGoogle}
               disabled={loadingType !== null}
-              className="relative w-full py-4 px-6 rounded-xl font-semibold text-base
-                         bg-white text-surface-800
-                         shadow-lg shadow-black/10
-                         hover:shadow-xl hover:bg-surface-50
-                         transition-all duration-300
-                         disabled:opacity-60 disabled:cursor-not-allowed
-                         cursor-pointer"
+              className="relative w-full cursor-pointer rounded-xl bg-white px-6 py-4 text-base font-semibold
+                         text-surface-800 shadow-lg shadow-black/10 transition-all duration-300
+                         hover:bg-surface-50 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span className="flex items-center justify-center gap-3">
                 {loadingType === 'google' ? (
-                  <div className="w-5 h-5 rounded-full border-2 border-surface-300 border-t-surface-600 animate-spin" />
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-surface-300 border-t-surface-600" />
                 ) : (
-                  <svg className="w-5 h-5" viewBox="0 0 24 24">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24">
                     <path
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
                       fill="#4285F4"
@@ -200,27 +188,38 @@ export function LoginPage() {
                     />
                   </svg>
                 )}
-                Continuar con Google
+                {t('login.googleButton')}
               </span>
             </motion.button>
-
           </div>
 
-          {/* Error */}
           {error && (
             <motion.div
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-4 p-3 rounded-lg bg-dare-500/10 border border-dare-500/20 text-dare-400 text-sm text-center"
+              className="mt-4 rounded-lg border border-dare-500/20 bg-dare-500/10 p-3 text-center text-sm text-dare-400"
             >
               {error}
             </motion.div>
           )}
 
-          {/* Footer */}
-          <p className="text-center text-surface-600 text-xs mt-8">
-            Al jugar aceptas pasarlo bien 🎉
+          <p className="mt-8 text-center text-xs text-surface-600">
+            {t('login.footer')}
           </p>
+          <nav className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold text-surface-500">
+            <Link to="/privacidad" className="hover:text-surface-200">
+              Privacidad
+            </Link>
+            <Link to="/terminos" className="hover:text-surface-200">
+              Terminos
+            </Link>
+            <Link to="/contacto" className="hover:text-surface-200">
+              Contacto
+            </Link>
+          </nav>
+        </div>
+        <div className="mt-4 flex justify-center">
+          <LanguageSelector />
         </div>
       </motion.div>
     </div>

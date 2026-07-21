@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "chupifriends",
     "public": "dist",
     "ignore": [
       "firebase.json",
@@ -88,7 +89,9 @@
         "oAuthBrandDisplayName": "Chupifriends",
         "supportEmail": "whutcontactoes@gmail.com",
         "authorizedRedirectUris": [
-          "https://chupifriends.web.app"
+          "https://chupifriends.web.app",
+          "https://chupifriends.firebaseapp.com",
+          "https://chupifriends.online"
         ]
       }
     }

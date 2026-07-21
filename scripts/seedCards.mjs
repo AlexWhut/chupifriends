@@ -4,6 +4,7 @@ import { buildSeedCards } from '../src/data/cardDeck.js';
 const projectId = process.env.VITE_FIREBASE_PROJECT_ID || 'chupifriends';
 const databaseId = '(default)';
 const endpoint = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${encodeURIComponent(databaseId)}/documents:commit`;
+const cardsEndpoint = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${encodeURIComponent(databaseId)}/documents/cards`;
 
 function cardFields(card) {
   return {
@@ -15,7 +16,9 @@ function cardFields(card) {
     screenShare: { booleanValue: card.screenShare },
     phone: { booleanValue: card.phone },
     alcohol: { booleanValue: card.alcohol },
-    language: { stringValue: 'es' },
+    physical: { booleanValue: card.physical },
+    group: { booleanValue: card.group },
+    language: { stringValue: card.language },
     enabled: { booleanValue: true },
     tags: {
       arrayValue: {
@@ -53,21 +56,55 @@ async function commitBatch(writes, token) {
   }
 }
 
+async function getExistingCardNames(token) {
+  const names = [];
+  let pageToken = '';
+
+  do {
+    const url = new URL(cardsEndpoint);
+    url.searchParams.set('pageSize', '500');
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Firestore list failed: ${response.status} ${body}`);
+    }
+
+    const body = await response.json();
+    names.push(...(body.documents || []).map((doc) => doc.name));
+    pageToken = body.nextPageToken || '';
+  } while (pageToken);
+
+  return names;
+}
+
 async function main() {
   const token = getAccessToken();
   const cards = buildSeedCards();
-  const writes = cards.map((card) => ({
+  const cardNames = new Set(
+    cards.map((card) => `projects/${projectId}/databases/${databaseId}/documents/cards/${card.id}`)
+  );
+  const existingCardNames = await getExistingCardNames(token);
+  const deletes = existingCardNames
+    .filter((name) => !cardNames.has(name))
+    .map((name) => ({ delete: name }));
+  const upserts = cards.map((card) => ({
     update: {
       name: `projects/${projectId}/databases/${databaseId}/documents/cards/${card.id}`,
       fields: cardFields(card),
     },
   }));
+  const writes = [...deletes, ...upserts];
 
   for (let i = 0; i < writes.length; i += 50) {
     await commitBatch(writes.slice(i, i + 50), token);
   }
 
-  console.log(`Seeded ${cards.length} cards into ${projectId}.`);
+  console.log(`Seeded ${cards.length} cards into ${projectId}. Removed ${deletes.length} stale cards.`);
 }
 
 main().catch((error) => {

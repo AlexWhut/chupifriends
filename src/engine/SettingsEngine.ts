@@ -8,6 +8,7 @@ import { gameDoc } from '../services/firebase/collections';
 import { DEFAULT_SETTINGS } from '../types/game';
 import type { GameSettings } from '../types/game';
 import { mockDb } from './MockDatabase';
+import { normalizeGameSettings } from '../utils/settingsRules';
 
 export const SettingsEngine = {
   /**
@@ -28,10 +29,7 @@ export const SettingsEngine = {
       const game = mockDb.getGame(gameId);
       if (game) {
         mockDb.updateGame(gameId, {
-          settings: {
-            ...game.settings,
-            ...settings,
-          },
+          settings: normalizeGameSettings(game.settings, settings),
         });
       }
       return;
@@ -43,12 +41,12 @@ export const SettingsEngine = {
     const { getDoc } = await import('firebase/firestore');
     const snap = await getDoc(gRef);
     if (snap.exists()) {
-      const currentSettings = snap.data().settings || {};
+      const currentSettings = {
+        ...DEFAULT_SETTINGS,
+        ...(snap.data().settings || {}),
+      };
       await updateDoc(gRef, {
-        settings: {
-          ...currentSettings,
-          ...settings,
-        },
+        settings: normalizeGameSettings(currentSettings, settings),
         updatedAt: serverTimestamp(),
       });
     }

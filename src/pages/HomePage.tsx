@@ -3,19 +3,24 @@
 // ============================================
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../hooks/useAuth';
 import { GameEngine } from '../engine/GameEngine';
+import { LanguageSelector } from '../components/navigation/LanguageSelector';
+import type { Language } from '../types/game';
+import { useI18n } from '../i18n/i18n';
 
 export function HomePage() {
   const { user, logout, isAnonymous } = useAuth();
+  const { language, t } = useI18n();
   const navigate = useNavigate();
   const [showJoin, setShowJoin] = useState(false);
   const [createPassword, setCreatePassword] = useState('');
   const [joinCode, setJoinCode] = useState('');
   const [joinPassword, setJoinPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [createLanguage, setCreateLanguage] = useState<Language>(language);
 
   const displayName = user?.displayName || `Jugador_${user?.uid?.slice(0, 5) || '???'}`;
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,7 +35,7 @@ export function HomePage() {
       setError(null);
       const code = await GameEngine.createRoom(
         user.uid,
-        undefined,
+        { language: createLanguage },
         displayName,
         createPassword || null
       );
@@ -101,6 +106,7 @@ export function HomePage() {
             ChupiFriends
           </h2>
           <div className="flex items-center gap-3">
+            <LanguageSelector value={createLanguage} onChange={setCreateLanguage} />
             <span className="text-surface-400 text-sm hidden sm:block">
               {isAnonymous ? '👤' : '🔗'} {displayName}
             </span>
@@ -108,7 +114,7 @@ export function HomePage() {
               onClick={logout}
               className="text-surface-500 hover:text-surface-300 text-sm transition-colors cursor-pointer"
             >
-              Salir
+              {t('nav.logout')}
             </button>
           </div>
         </div>
@@ -137,7 +143,7 @@ export function HomePage() {
             transition={{ delay: 0.3, duration: 0.5 }}
             className="text-surface-400 text-base md:text-lg"
           >
-            ¿Verdad o Reto? Tú decides. 🎲
+            {t('home.subtitle')}
           </motion.p>
         </div>
 
@@ -158,10 +164,10 @@ export function HomePage() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-surface-50 mb-0.5">
-                  Crear Partida
+                  {t('home.create.title')}
                 </h3>
                 <p className="text-surface-500 text-sm">
-                  Crea una sala y comparte el código con tus amigos
+                  {t('home.create.desc')}
                 </p>
               </div>
               <svg className="w-5 h-5 text-surface-600 ml-auto group-hover:text-brand-400 group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -172,13 +178,13 @@ export function HomePage() {
             <div className="mt-5 space-y-3">
               <div>
                 <label htmlFor="create-password" className="block text-surface-400 text-sm mb-2 font-medium">
-                  Clave de sala <span className="text-surface-600">(opcional)</span>
+                  {t('home.roomPassword')} <span className="text-surface-600">(opcional)</span>
                 </label>
                 <input
                   id="create-password"
                   type="password"
                   maxLength={32}
-                  placeholder="Deja vacio para sala abierta"
+                  placeholder={t('home.roomPassword.placeholder')}
                   value={createPassword}
                   onChange={(event) => setCreatePassword(event.target.value)}
                   disabled={isSubmitting}
@@ -200,10 +206,10 @@ export function HomePage() {
                 {isSubmitting ? (
                   <span className="flex items-center justify-center gap-2">
                     <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                    Creando...
+                    {t('common.creating')}
                   </span>
                 ) : (
-                  'Crear Partida'
+                  t('home.create.button')
                 )}
               </motion.button>
             </div>
@@ -227,10 +233,10 @@ export function HomePage() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-surface-50 mb-0.5">
-                  Unirse con Código
+                  {t('home.join.title')}
                 </h3>
                 <p className="text-surface-500 text-sm">
-                  Introduce el código de 6 dígitos de la sala
+                  {t('home.join.desc')}
                 </p>
               </div>
               <motion.svg
@@ -257,7 +263,7 @@ export function HomePage() {
                   {/* Code input */}
                   <div>
                     <label htmlFor="join-code" className="block text-surface-400 text-sm mb-2 font-medium">
-                      Código de sala
+                      {t('home.join.roomCode')}
                     </label>
                     <input
                       id="join-code"
@@ -278,7 +284,7 @@ export function HomePage() {
                   {/* Password input (optional) */}
                   <div>
                     <label htmlFor="join-password" className="block text-surface-400 text-sm mb-2 font-medium">
-                      Contraseña <span className="text-surface-600">(opcional)</span>
+                      {t('home.join.password')} <span className="text-surface-600">(opcional)</span>
                     </label>
                     <input
                       id="join-password"
@@ -312,10 +318,10 @@ export function HomePage() {
                     {isSubmitting ? (
                       <span className="flex items-center justify-center gap-2">
                         <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                        Uniéndose...
+                        {t('common.joining')}
                       </span>
                     ) : (
-                      'Unirse a la Partida'
+                      t('home.join.button')
                     )}
                   </motion.button>
                 </div>
@@ -327,35 +333,6 @@ export function HomePage() {
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => navigate('/local')}
-            className="w-full glass rounded-2xl p-6 text-left group cursor-pointer
-                       hover:border-dare-500/30 transition-colors duration-300"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-xl gradient-dare flex items-center justify-center
-                              shadow-lg shadow-dare-500/25 group-hover:shadow-xl group-hover:shadow-dare-500/35
-                              transition-shadow duration-300">
-                <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 5l7 7-7 7" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-surface-50 mb-0.5">
-                  Jugar en local
-                </h3>
-                <p className="text-surface-500 text-sm">
-                  Sin login, sin sala. Solo tirar el dado y pasar el movil.
-                </p>
-              </div>
-              <svg className="w-5 h-5 text-surface-600 ml-auto group-hover:text-dare-400 group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => navigate('/local/stream')}
             className="w-full glass rounded-2xl p-6 text-left group cursor-pointer
                        hover:border-brand-500/30 transition-colors duration-300"
           >
@@ -369,10 +346,10 @@ export function HomePage() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-surface-50 mb-0.5">
-                  Juega local stream
+                  {t('home.stream.title')}
                 </h3>
                 <p className="text-surface-500 text-sm">
-                  Para Discord: dado local y cartas sin retos fisicos imposibles.
+                  {t('home.stream.desc')}
                 </p>
               </div>
               <svg className="w-5 h-5 text-surface-600 ml-auto group-hover:text-brand-400 group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -383,7 +360,18 @@ export function HomePage() {
         </div>
 
         {/* Version tag */}
-        <p className="text-center text-surface-700 text-xs mt-8">
+        <nav className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold text-surface-500">
+          <Link to="/privacidad" className="hover:text-surface-200">
+            Privacidad
+          </Link>
+          <Link to="/terminos" className="hover:text-surface-200">
+            Terminos
+          </Link>
+          <Link to="/contacto" className="hover:text-surface-200">
+            Contacto
+          </Link>
+        </nav>
+        <p className="text-center text-surface-700 text-xs mt-3">
           v0.1.0 — MVP
         </p>
       </motion.div>

@@ -11,6 +11,7 @@ import { LocalPlayPage } from '../pages/LocalPlayPage';
 import { LobbyPage } from '../pages/LobbyPage';
 import { GamePage } from '../pages/GamePage';
 import { ResultsPage } from '../pages/ResultsPage';
+import { LegalPage } from '../pages/LegalPage';
 import type { ReactNode } from 'react';
 
 // --- Loading Screen ---
@@ -50,8 +51,14 @@ export function App() {
           {/* Public */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/local" element={<LocalPlayPage />} />
-          <Route path="/local/stream" element={<LocalPlayPage streamOnly />} />
+          <Route path="/local/stream" element={<Navigate to="/local" replace />} />
           <Route path="/lobby/:gameId" element={<LobbyPage />} />
+          <Route path="/privacidad" element={<LegalPage kind="privacy" />} />
+          <Route path="/terminos" element={<LegalPage kind="terms" />} />
+          <Route path="/contacto" element={<LegalPage kind="contact" />} />
+          <Route path="/privacy" element={<Navigate to="/privacidad" replace />} />
+          <Route path="/terms" element={<Navigate to="/terminos" replace />} />
+          <Route path="/contact" element={<Navigate to="/contacto" replace />} />
 
           {/* Protected */}
           <Route

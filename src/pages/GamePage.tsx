@@ -7,11 +7,15 @@ import { useParams, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGame } from '../hooks/useGame';
 import { DiceRoller } from '../components/dice/DiceRoller';
+import { ClassicDiceSidebar } from '../components/dice/ClassicDiceSidebar';
 import { GameCard } from '../components/card/GameCard';
+import { LanguageSelector } from '../components/navigation/LanguageSelector';
+import { useI18n } from '../i18n/i18n';
 
 export function GamePage() {
   const { gameId } = useParams<{ gameId: string }>();
   const navigate = useNavigate();
+  const { t } = useI18n();
   
   const {
     game,
@@ -94,6 +98,7 @@ export function GamePage() {
     <div className="relative min-h-dvh flex flex-col lg:grid lg:grid-cols-12 overflow-y-auto">
       {/* Background */}
       <div className="absolute inset-0 gradient-mesh z-0 pointer-events-none" />
+      <ClassicDiceSidebar />
 
       {/* Main Board Area (Left/Top) */}
       <main className="relative z-10 lg:col-span-8 flex flex-col min-h-[60vh] lg:min-h-dvh p-4 md:p-6 lg:p-8">
@@ -105,13 +110,14 @@ export function GamePage() {
               ChupiFriends
             </h2>
             <span className="text-xs bg-surface-800 text-surface-400 font-semibold px-2 py-0.5 rounded border border-surface-700">
-              Sala: {game!.code}
+              {t('game.room')}: {game!.code}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageSelector />
             <span className="text-xs text-surface-500 font-medium hidden sm:block">
-              Ronda: {Math.floor(game!.currentTurn / players.length) + 1}
+              {t('game.round')}: {Math.floor(game!.currentTurn / players.length) + 1}
             </span>
             {isHost && (
               <button
@@ -119,7 +125,7 @@ export function GamePage() {
                 onClick={handleFinishGame}
                 className="py-1.5 px-3 rounded-lg border border-dare-500/30 text-dare-400 hover:bg-dare-500/10 text-xs font-bold transition-all cursor-pointer"
               >
-                {ending ? 'Terminando...' : 'Finalizar Partida'}
+                {ending ? t('game.finishing') : t('game.finish')}
               </button>
             )}
           </div>
@@ -140,7 +146,7 @@ export function GamePage() {
                     : 'bg-surface-800/60 border-surface-700/60 text-surface-300'
                 }`}
             >
-              {isMyTurn ? '👉 ¡Es tu turno de jugar! 👈' : `👉 Turno de: ${currentPlayerName}`}
+              {isMyTurn ? t('game.yourTurn') : t('game.turnOf', { name: currentPlayerName })}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -181,11 +187,11 @@ export function GamePage() {
                       className={`w-full py-4 px-6 rounded-xl font-extrabold text-base text-white shadow-xl cursor-pointer transition-shadow animate-pulse-glow
                         ${game!.diceResult === 'truth' ? 'gradient-truth' : 'gradient-dare'}`}
                     >
-                      Sacar Carta {game!.diceResult === 'truth' ? '🕵️' : '🔥'}
+                      {t('game.drawCard')} {game!.diceResult === 'truth' ? t('card.truth') : t('card.dare')}
                     </button>
                   ) : (
                     <p className="text-surface-400 font-semibold text-sm animate-pulse">
-                      Esperando a que {currentPlayerName} saque carta...
+                      {t('game.waitDraw', { name: currentPlayerName })}
                     </p>
                   )}
                 </motion.div>
@@ -216,7 +222,7 @@ export function GamePage() {
                   onClick={nextTurn}
                   className="w-full py-4 px-6 rounded-xl font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-lg cursor-pointer transition-colors flex items-center justify-center gap-2"
                 >
-                  Siguiente Turno ➔
+                  {t('game.nextTurn')}
                 </button>
               </motion.div>
             )}
@@ -228,7 +234,7 @@ export function GamePage() {
       <aside className="relative z-10 lg:col-span-4 glass border-t lg:border-t-0 lg:border-l border-surface-800/80 p-6 flex flex-col justify-between max-h-[40vh] lg:max-h-dvh overflow-y-auto">
         <div className="space-y-4">
           <h3 className="text-surface-400 text-xs font-bold tracking-widest uppercase pb-2 border-b border-surface-800">
-            Jugadores
+            {t('game.players')}
           </h3>
 
           <div className="space-y-3">

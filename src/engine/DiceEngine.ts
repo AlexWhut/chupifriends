@@ -6,6 +6,7 @@ import { updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../services/firebase/config';
 import { gameDoc } from '../services/firebase/collections';
 import type { DiceResult } from '../types/game';
+import { randomBool } from '../utils/random';
 import { mockDb } from './MockDatabase';
 
 export const DiceEngine = {
@@ -13,7 +14,7 @@ export const DiceEngine = {
    * Randomly decides between 'truth' and 'dare' (50/50 split)
    */
   roll(): DiceResult {
-    return Math.random() < 0.5 ? 'truth' : 'dare';
+    return randomBool() ? 'truth' : 'dare';
   },
 
   /**

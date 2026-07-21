@@ -1,10 +1,12 @@
 // ============================================
-// GameCard Component — Animated Game Card
+// GameCard Component - Animated Game Card
 // ============================================
 
 import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
+import type { ReactNode } from 'react';
 import type { Card, GamePhase } from '../../types/game';
+import { useI18n } from '../../i18n/i18n';
 
 interface GameCardProps {
   card: Card | null;
@@ -15,16 +17,17 @@ interface GameCardProps {
 }
 
 export function GameCard({ card, isMyTurn, phase, onComplete, currentPlayerName }: GameCardProps) {
+  const { t } = useI18n();
   const isDealing = phase === 'dealing-card';
   const isShowing = phase === 'showing-card' || phase === 'card-complete';
 
   if (!card) {
     if (isDealing) {
       return (
-        <div className="flex flex-col items-center justify-center p-8 min-h-[300px]">
-          <div className="w-12 h-12 rounded-full border-3 border-brand-500/30 border-t-brand-500 animate-spin mb-4" />
-          <p className="text-surface-400 text-sm font-semibold animate-pulse">
-            Repartiendo carta...
+        <div className="flex min-h-[300px] flex-col items-center justify-center p-8">
+          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-3 border-brand-500/30 border-t-brand-500" />
+          <p className="animate-pulse text-sm font-semibold text-surface-400">
+            {t('card.dealing')}
           </p>
         </div>
       );
@@ -33,8 +36,9 @@ export function GameCard({ card, isMyTurn, phase, onComplete, currentPlayerName 
   }
 
   const isTruth = card.type === 'truth';
+  const chiles = '🌶️'.repeat(card.level);
+  const penaltyText = `${card.level} ${card.level === 1 ? t('card.drinkSingular') : t('card.drinkPlural')}`;
 
-  // Framer Motion Card Variants
   const cardVariants: Variants = {
     hidden: {
       opacity: 0,
@@ -60,104 +64,99 @@ export function GameCard({ card, isMyTurn, phase, onComplete, currentPlayerName 
     },
   };
 
-  const chiles = '🌶️'.repeat(card.level);
-
   return (
-    <div className="flex flex-col items-center justify-center space-y-6 w-full max-w-sm mx-auto">
-      {/* Outer wrapper to handle 3D depth */}
-      <div className="w-full [perspective:1000px] min-h-[320px] flex items-center justify-center">
+    <div className="mx-auto flex w-full max-w-sm flex-col items-center justify-center space-y-6">
+      <div className="flex min-h-[320px] w-full items-center justify-center [perspective:1000px]">
         <motion.div
           initial="hidden"
           animate={isDealing ? 'dealing' : 'revealed'}
           variants={cardVariants}
-          className={`relative w-full aspect-[2.8/4] glass rounded-3xl p-6 md:p-8 flex flex-col justify-between border-2 shadow-2xl
-            ${
-              isTruth
-                ? 'border-truth-500/40 shadow-glow-truth/25'
-                : 'border-dare-500/40 shadow-glow-dare/25'
-            }`}
+          className={`glass relative flex aspect-[2.8/4] w-full flex-col justify-between rounded-3xl border-2 p-6 shadow-2xl md:p-8 ${
+            isTruth
+              ? 'border-truth-500/40 shadow-glow-truth/25'
+              : 'border-dare-500/40 shadow-glow-dare/25'
+          }`}
         >
-          {/* Card Header */}
           <div className="flex items-center justify-between">
             <span
-              className={`text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border
-                ${
-                  isTruth
-                    ? 'bg-truth-500/10 border-truth-500/30 text-truth-400'
-                    : 'bg-dare-500/10 border-dare-500/30 text-dare-400'
-                }`}
+              className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-widest ${
+                isTruth
+                  ? 'border-truth-500/30 bg-truth-500/10 text-truth-400'
+                  : 'border-dare-500/30 bg-dare-500/10 text-dare-400'
+              }`}
             >
-              {isTruth ? '🕵️ Verdad' : '🔥 Reto'}
+              {isTruth ? `🕵️ ${t('card.truth')}` : `🔥 ${t('card.dare')}`}
             </span>
 
-            <span className="text-sm font-bold flex items-center gap-1 bg-surface-900/60 rounded-full px-2.5 py-0.5 border border-surface-700/50">
+            <span className="flex items-center gap-1 rounded-full border border-surface-700/50 bg-surface-900/60 px-2.5 py-0.5 text-sm font-bold">
               {chiles}
             </span>
           </div>
 
-          {/* Card Body - Content */}
-          <div className="flex-1 flex flex-col justify-center my-6">
-            <p className="text-lg md:text-xl font-bold text-surface-50 text-center leading-relaxed font-display text-shadow">
-              {isShowing ? card.text : 'Revelando carta...'}
+          <div className="my-6 flex flex-1 flex-col justify-center">
+            <p className="text-shadow text-center font-display text-lg font-bold leading-relaxed text-surface-50 md:text-xl">
+              {isShowing ? card.text : t('card.revealing')}
             </p>
+            {isShowing && (
+              <div className="mt-5 rounded-xl border border-dare-500/25 bg-dare-500/10 px-4 py-3 text-center">
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-dare-300">
+                  {t('card.ifPass')}
+                </p>
+                <p className="mt-1 text-sm font-bold text-surface-100">
+                  {isTruth ? t('card.noAnswer') : t('card.noComplete')} = {penaltyText}
+                </p>
+              </div>
+            )}
           </div>
 
-          {/* Card Footer - Traits/Badges */}
-          <div className="flex flex-wrap gap-1.5 justify-center mt-auto border-t border-surface-800/80 pt-4">
-            {card.alcohol && (
-              <span className="bg-surface-800 text-surface-300 text-[10px] font-semibold px-2 py-0.5 rounded border border-surface-700">
-                🍺 Beber
-              </span>
-            )}
-            {card.phone && (
-              <span className="bg-surface-800 text-surface-300 text-[10px] font-semibold px-2 py-0.5 rounded border border-surface-700">
-                📱 Móvil
-              </span>
-            )}
-            {card.screenShare && (
-              <span className="bg-surface-800 text-surface-300 text-[10px] font-semibold px-2 py-0.5 rounded border border-surface-700">
-                📺 Pantalla
-              </span>
-            )}
-            {card.nudity && (
-              <span className="bg-surface-800 text-surface-300 text-[10px] font-semibold px-2 py-0.5 rounded border border-surface-700">
-                🔞 Ropa
-              </span>
-            )}
+          <div className="mt-auto flex flex-wrap justify-center gap-1.5 border-t border-surface-800/80 pt-4">
+            {card.alcohol && <CardBadge>🍺 {t('card.tag.drink')}</CardBadge>}
+            {card.physical && <CardBadge>{t('card.tag.physical')}</CardBadge>}
+            {card.group && <CardBadge>{t('card.tag.group')}</CardBadge>}
+            {card.phone && <CardBadge>📱 {t('card.tag.phone')}</CardBadge>}
+            {card.screenShare && <CardBadge>📺 {t('card.tag.screen')}</CardBadge>}
+            {card.nudity && <CardBadge>🔞 {t('card.tag.clothes')}</CardBadge>}
             {card.streamSafe && (
-              <span className="bg-surface-800 text-surface-400 text-[10px] font-semibold px-2 py-0.5 rounded border border-surface-800">
-                🛡️ Seguro
+              <span className="rounded border border-surface-800 bg-surface-800 px-2 py-0.5 text-[10px] font-semibold text-surface-400">
+                🛡️ {t('card.tag.safe')}
               </span>
             )}
           </div>
         </motion.div>
       </div>
 
-      {/* Completion Control */}
       {isShowing && (
         <div className="w-full text-center">
           {isMyTurn ? (
             phase !== 'card-complete' ? (
               <button
                 onClick={onComplete}
-                className="w-full py-4 px-6 rounded-xl font-bold bg-green-500 hover:bg-green-600 text-white shadow-lg cursor-pointer transition-colors"
+                className="w-full cursor-pointer rounded-xl bg-green-500 px-6 py-4 font-bold text-white shadow-lg transition-colors hover:bg-green-600"
               >
-                Completado ✓
+                {t('card.resolvedAction')}
               </button>
             ) : (
-              <p className="text-green-400 font-semibold text-sm animate-pulse">
-                ¡Carta completada! Espera el siguiente turno.
+              <p className="animate-pulse text-sm font-semibold text-green-400">
+                {t('card.resolved')}
               </p>
             )
           ) : (
-            <p className="text-surface-400 text-sm font-semibold">
+            <p className="text-sm font-semibold text-surface-400">
               {phase === 'card-complete'
-                ? `¡${currentPlayerName} completó su reto!`
-                : `Esperando a que ${currentPlayerName} responda/juegue...`}
+                ? t('card.waitResolved', { name: currentPlayerName })
+                : t('card.waiting', { name: currentPlayerName })}
             </p>
           )}
         </div>
       )}
     </div>
+  );
+}
+
+function CardBadge({ children }: { children: ReactNode }) {
+  return (
+    <span className="rounded border border-surface-700 bg-surface-800 px-2 py-0.5 text-[10px] font-semibold text-surface-300">
+      {children}
+    </span>
   );
 }

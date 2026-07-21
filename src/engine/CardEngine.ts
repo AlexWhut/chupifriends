@@ -12,24 +12,34 @@ import { db, isFirebaseConfigured } from '../services/firebase/config';
 import { cardsCollection, gameDoc } from '../services/firebase/collections';
 import type { Card, GameSettings, Game } from '../types/game';
 import { mockDb } from './MockDatabase';
+import { normalizeGameSettings } from '../utils/settingsRules';
 
 export const CardEngine = {
   /**
    * Filters cards based on game settings and type
    */
   filterCards(cards: Card[], settings: GameSettings, type: 'truth' | 'dare'): Card[] {
-    return cards.filter((card) => {
+    const effectiveSettings = normalizeGameSettings(settings);
+
+    const matchingCards = cards.filter((card) => {
       if (!card.enabled) return false;
       if (card.type !== type) return false;
-      if (card.language !== settings.language) return false;
-      if (card.level > settings.spicyLevel) return false;
-      if (settings.streamMode && !card.streamSafe) return false;
-      if (!settings.allowNudity && card.nudity) return false;
-      if (!settings.allowAlcohol && card.alcohol) return false;
-      if (!settings.allowPhone && card.phone) return false;
-      if (!settings.allowScreenShare && card.screenShare) return false;
+      if (card.level > effectiveSettings.spicyLevel) return false;
+      if (effectiveSettings.streamMode && !card.streamSafe) return false;
+      if (effectiveSettings.streamMode && (card.nudity || card.phone || card.screenShare)) return false;
+      if (!effectiveSettings.allowNudity && card.nudity) return false;
+      if (!effectiveSettings.allowAlcohol && card.alcohol) return false;
+      if (!effectiveSettings.allowPhone && card.phone) return false;
+      if (!effectiveSettings.allowScreenShare && card.screenShare) return false;
+      if (!effectiveSettings.allowPhysical && card.physical) return false;
+      if (!effectiveSettings.allowGroup && isGroupCard(card)) return false;
       return true;
     });
+
+    const localizedCards = matchingCards.filter((card) => card.language === effectiveSettings.language);
+    if (localizedCards.length > 0) return localizedCards;
+
+    return matchingCards.filter((card) => card.language === 'es');
   },
 
   /**
@@ -106,3 +116,43 @@ export const CardEngine = {
     return chosenCard;
   },
 };
+
+function isGroupCard(card: Card): boolean {
+  if (typeof card.group === 'boolean') return card.group;
+
+  const tags = card.tags || [];
+  if (
+    tags.some((tag) =>
+      [
+        'grupo',
+        'votacion',
+        'superlativo',
+        'quien-probable',
+        'ranking',
+        'coger-besar-casarse',
+        'adivina-quien',
+        'popularidad',
+        'millonario',
+        'policia',
+        'mentiroso',
+        'influencer',
+        'reto-grupal',
+      ].includes(tag)
+    )
+  ) {
+    return true;
+  }
+
+  const text = card.text.toLowerCase();
+  return [
+    'todo el grupo',
+    'todos ',
+    'la sala',
+    'el grupo',
+    'todos votan',
+    'todos responden',
+    'todos hacen',
+    'todos escriben',
+    'beben los',
+  ].some((needle) => text.includes(needle));
+}

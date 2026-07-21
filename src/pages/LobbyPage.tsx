@@ -11,6 +11,8 @@ import { isGeneratedDisplayName } from '../services/firebase/auth';
 import { GameEngine } from '../engine/GameEngine';
 import { PlayerList } from '../components/lobby/PlayerList';
 import { SettingsPanel } from '../components/lobby/SettingsPanel';
+import { LanguageSelector } from '../components/navigation/LanguageSelector';
+import { useI18n } from '../i18n/i18n';
 
 const EMOJIS = ['🍺', '🍹', '🍕', '🌶️', '🥑', '👾', '🦄', '🐱', '🐶', '🐼', '🦊', '🐨'];
 const getRandomAvatar = () => EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
@@ -21,6 +23,7 @@ export function LobbyPage() {
   const { user, isLoading: isAuthLoading, loginAnonymous, updateDisplayName } = useAuth();
   const { game, players, isLoading, error, isHost, startGame, updateSettings, leaveLobby, kickPlayer } =
     useLobby(user?.uid ? gameId : undefined);
+  const { t } = useI18n();
 
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -333,28 +336,32 @@ export function LobbyPage() {
         >
           <div>
             <h1 className="text-2xl md:text-3xl font-display font-bold text-surface-50 mb-1">
-              Sala de Espera
+              {t('lobby.title')}
             </h1>
             <p className="text-surface-400 text-xs md:text-sm">
-              Comparte el código con tus amigos para empezar a jugar
+              {t('lobby.desc')}
             </p>
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageSelector
+              value={isHost ? game.settings.language : undefined}
+              onChange={isHost ? (language) => updateSettings({ language }) : undefined}
+            />
             <button
               onClick={handleCopyCode}
               className="flex items-center gap-3 bg-surface-900/60 border border-surface-700/60 hover:border-surface-600 rounded-xl px-5 py-3 cursor-pointer group transition-all"
             >
               <div className="flex flex-col items-start pr-3 border-r border-surface-800">
                 <span className="text-[10px] text-surface-500 uppercase font-bold tracking-widest mb-0.5">
-                  Código de sala
+                  {t('lobby.roomCode')}
                 </span>
                 <span className="font-mono text-xl font-bold text-brand-400 tracking-wider">
                   {gameId}
                 </span>
               </div>
               <div className="text-surface-400 group-hover:text-surface-200 text-sm transition-colors font-medium">
-                {copied ? '📋 ¡Copiado!' : '📎 Copiar'}
+                {copied ? t('lobby.copied') : t('lobby.copy')}
               </div>
             </button>
           </div>
@@ -404,7 +411,7 @@ export function LobbyPage() {
             onClick={handleExit}
             className="w-full sm:w-auto py-3.5 px-6 rounded-xl border border-surface-700 hover:border-surface-600 text-surface-400 hover:text-surface-200 text-sm font-semibold transition-colors cursor-pointer"
           >
-            Salir de la Sala
+            {t('lobby.leave')}
           </button>
 
           <div className="w-full sm:w-auto flex flex-col sm:items-end gap-2">
@@ -418,22 +425,22 @@ export function LobbyPage() {
                 {starting ? (
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                    Iniciando...
+                    {t('lobby.starting')}
                   </div>
                 ) : (
-                  'Empezar Partida'
+                  t('lobby.start')
                 )}
               </button>
             ) : (
               <div className="text-center sm:text-right">
                 <p className="text-surface-300 text-sm font-semibold animate-pulse">
-                  Esperando a que el anfitrión empiece...
+                  {t('lobby.waitingHost')}
                 </p>
               </div>
             )}
             {!canStart && isHost && (
               <p className="text-dare-400 text-xs text-center sm:text-right font-medium">
-                Se necesitan mínimo 2 jugadores para jugar.
+                {t('lobby.needPlayers')}
               </p>
             )}
           </div>

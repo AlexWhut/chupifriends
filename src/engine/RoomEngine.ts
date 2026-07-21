@@ -23,6 +23,7 @@ import { generateUniqueRoomCode } from '../utils/generateCode';
 import { DEFAULT_SETTINGS } from '../types/game';
 import type { Game, GameSettings, Player } from '../types/game';
 import { mockDb } from './MockDatabase';
+import { normalizeGameSettings } from '../utils/settingsRules';
 
 export const RoomEngine = {
   async createRoom(
@@ -33,10 +34,7 @@ export const RoomEngine = {
   ): Promise<string> {
     const code = await generateUniqueRoomCode();
     const roomPassword = password?.trim() || null;
-    const gameSettings: GameSettings = {
-      ...DEFAULT_SETTINGS,
-      ...settings,
-    };
+    const gameSettings: GameSettings = normalizeGameSettings(DEFAULT_SETTINGS, settings);
 
     const newGame: Omit<Game, 'id'> = {
       code,
